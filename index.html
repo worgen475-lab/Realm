@@ -1,117 +1,24 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c0b10">
-  <meta name="description" content="A dark fantasy cultivation realm opponent and battle simulator.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11100f">
   <title>Realm Match — Cultivation Matchmaker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Realm Match home"><span class="brand-mark">☯</span><span>REALM <b>MATCH</b></span></a>
-    <span class="top-tag">CULTIVATION REALM SIMULATOR</span>
-  </header>
-
+  <div class="embers"></div>
   <main class="shell">
-    <section class="hero">
-      <div class="eyebrow"><span></span> THE PATH TO ASCENSION <span></span></div>
-      <h1>FIND YOUR <em>RIVAL</em></h1>
-      <p>Let fate choose your opponent. Test your power across the Demonic and Immortal paths.</p>
-    </section>
-
-    <section id="setupView" class="panel setup-panel">
-      <div class="section-heading">
-        <div><div class="kicker">01 / PREPARE YOURSELF</div><h2>Enter the Realm</h2></div>
-        <div class="seal">修</div>
-      </div>
-      <div class="form-grid">
-        <label class="field">
-          <span>YOUR CULTIVATION LEVEL</span>
-          <input id="levelInput" type="text" maxlength="40" placeholder="e.g. Nascent Soul" autocomplete="off">
-          <small>For display only — does not affect combat power.</small>
-        </label>
-        <label class="field">
-          <span>YOUR BASE POWER</span>
-          <input id="powerInput" type="number" min="1" step="any" placeholder="Enter your power">
-          <small>Enter your current base power.</small>
-        </label>
-      </div>
-      <div class="field faction-field">
-        <span>CHOOSE YOUR PATH</span>
-        <div class="faction-options">
-          <button type="button" class="faction-card demonic selected" data-faction="Demonic" aria-pressed="true">
-            <span class="faction-symbol">☠</span><span class="faction-name">DEMONIC PATH</span><span class="faction-desc">Power through chaos</span>
-          </button>
-          <button type="button" class="faction-card immortal" data-faction="Immortal" aria-pressed="false">
-            <span class="faction-symbol">✧</span><span class="faction-name">IMMORTAL PATH</span><span class="faction-desc">Power through harmony</span>
-          </button>
-        </div>
-      </div>
-      <div id="formError" class="error" role="alert"></div>
-      <button id="findBtn" class="primary-btn" type="button"><span>✦</span> FIND MY OPPONENT <span>✦</span></button>
-      <p class="fineprint">A realm match simulator only. No Natal bonuses or additional power enhancements are included.</p>
-    </section>
-
-    <section id="battleView" class="hidden">
-      <div class="match-banner"><div><div class="kicker">YOUR FATE HAS BEEN SEALED</div><h2>OPPONENT FOUND</h2></div><div class="match-stamp">MATCH<br><b>01</b></div></div>
-      <div class="versus-grid">
-        <article class="fighter-card player-card">
-          <div class="fighter-label">YOUR CHARACTER</div><div class="fighter-emblem player-emblem">☯</div>
-          <h3 id="playerFaction">DEMONIC PATH</h3><div class="fighter-level" id="playerLevel">Cultivation level</div>
-          <div class="power-label">BASE POWER</div><div class="power-value" id="playerPower">0</div>
-        </article>
-        <div class="versus">VS</div>
-        <article class="fighter-card opponent-card">
-          <div class="fighter-label">RANDOM OPPONENT</div><div class="fighter-emblem opponent-emblem">?</div>
-          <h3 id="opponentFaction">IMMORTAL PATH</h3><div class="fighter-level" id="opponentLevel">Unknown realm</div>
-          <div class="power-label">BASE POWER</div><div class="power-value" id="opponentPower">0</div>
-        </article>
-      </div>
-      <div class="match-note" id="matchNote"></div>
-      <div class="battle-panel">
-        <div class="battle-topline"><div><div class="kicker" id="matchKicker">MATCH 1 OF 2</div><h2>Choose Your Element</h2><div class="streak-counter" id="streakCounter">OPPONENTS DEFEATED: 0</div></div><div class="turn-count" id="turnCount">TURN 1 / 3</div></div>
-        <div class="scoreboard">
-          <div><span>YOUR WINS</span><b id="playerScore">0</b></div><div class="score-divider">:</div><div><span>OPPONENT WINS</span><b id="opponentScore">0</b></div>
-        </div>
-        <div class="turn-track"><span id="turnProgress"></span></div>
-        <p class="instruction">Choose an element. Your opponent's element is revealed by fate.</p>
-        <div class="element-options">
-          <button class="element-btn fire" data-element="Fire"><span class="element-icon">♨</span><b>FIRE</b><small>Overcomes Wood</small></button>
-          <button class="element-btn water" data-element="Water"><span class="element-icon">◈</span><b>WATER</b><small>Overcomes Fire</small></button>
-          <button class="element-btn wood" data-element="Wood"><span class="element-icon">♣</span><b>WOOD</b><small>Overcomes Water</small></button>
-        </div>
-        <div id="turnResult" class="turn-result" aria-live="polite">Your first move awaits...</div>
-        <div id="history" class="history"></div>
-      </div>
-      <button id="restartBtn" class="text-btn" type="button">↻ Abandon this match and find a new opponent</button>
-    </section>
-
-    <section id="resultView" class="panel result-panel hidden" aria-live="polite">
-      <div class="result-sigil" id="resultSigil">✦</div><div class="kicker">THE BATTLE HAS ENDED</div>
-      <h2 id="resultTitle">VICTORY</h2><p id="resultMessage"></p>
-      <div class="final-score"><span id="finalPlayerScore">0</span><i>—</i><span id="finalOpponentScore">0</span></div>
-      <p class="result-sub" id="resultSub"></p>
-      <div id="streakActions" class="streak-actions hidden">
-        <button id="continueStreakBtn" class="primary-btn" type="button"><span>✦</span> CONTINUE STREAK <span>✦</span></button>
-        <button id="refreshAllBtn" class="secondary-btn" type="button">⟳ REFRESH ALL</button>
-      </div>
-      <button id="againBtn" class="primary-btn" type="button"><span>✦</span> FIND A NEW OPPONENT <span>✦</span></button>
-    </section>
-
-    <section class="rules">
-      <div class="kicker">THE LAWS OF COMBAT</div>
-      <div class="rules-grid">
-        <div><b>01 / ELEMENTS</b><p>Fire defeats Wood. Wood defeats Water. Water defeats Fire. Same elements are decided by effective combat power.</p></div>
-        <div><b>02 / TWO MATCHES</b><p>Each match has 3 turns. Win at least 2 turns to claim that match. Win Match 1 to face a completely new random opponent in Match 2.</p></div>
-        <div><b>03 / FACTION EDGE</b><p>Element-advantaged combatants receive a power modifier: ±5% for the same path, or ±10% for different paths.</p></div>
-      </div>
-      <p class="fineprint bottom-note">Opponent power is randomized within ±5% for the same path or ±10% for different paths. Level is informational only. Exact power ties are settled randomly — there are no draws.</p>
-    </section>
+    <header class="hero">
+      <div class="seal">☯</div>
+      <p class="eyebrow">THE PATH OF ASCENSION</p>
+      <h1>REALM <span>MATCH</span></h1>
+      <p class="subtitle">A cultivation realm match simulator</p>
+    </header>
+    <section id="app" aria-live="polite"></section>
+    <footer>For entertainment only · No Natal bonuses or additional power enhancements · Level is informational only</footer>
   </main>
-  <footer>REALM MATCH <span>·</span> MAY THE HEAVENS DECIDE</footer>
   <script src="script.js"></script>
 </body>
 </html>
