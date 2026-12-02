@@ -2,6 +2,13 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const elements = ["Fire", "Water", "Wood"];
+  const opponentNames = [
+    "Azure Moonblade", "Crimson Viper", "Jade Phoenix", "Shadow Lotus",
+    "Iron Mountain", "Frostfang", "Golden Serpent", "Silent Thunder",
+    "Blood Raven", "Celestial Fox", "Obsidian Wolf", "Storm Sovereign",
+    "Moonlit Saber", "Ember Saint", "Void Wanderer", "Lotus Reaper",
+    "Heavenly Spear", "Dusk Revenant", "Silver Crane", "Ashen Dragon"
+  ];
   const beats = { Fire: "Wood", Wood: "Water", Water: "Fire" };
   let selectedFaction = "Demonic";
   let state = null;
@@ -25,6 +32,8 @@
   $("findBtn").addEventListener("click", startBattle);
   $("restartBtn").addEventListener("click", showSetup);
   $("againBtn").addEventListener("click", showSetup);
+  $("continueStreakBtn").addEventListener("click", continueStreak);
+  $("refreshAllBtn").addEventListener("click", showSetup);
 
   function startBattle() {
     const level = $("levelInput").value.trim();
@@ -42,18 +51,18 @@
 
     state = {
       player: { level: level || "Unspecified Realm", power, faction: selectedFaction },
-      opponent: { level: "Unknown Realm", power: opponentPower, faction: opponentFaction },
+      opponent: { name: choose(opponentNames), level: "Unknown Realm", power: opponentPower, faction: opponentFaction },
       modifier: sameFaction ? 0.05 : 0.10,
       match: 1, turn: 0, playerScore: 0, opponentScore: 0,
-      history: [], matchOneWon: false
+      history: [], matchOneWon: false, opponentsDefeated: 0
     };
     $("setupView").classList.add("hidden");
     $("resultView").classList.add("hidden");
     $("battleView").classList.remove("hidden");
     $("playerFaction").textContent = factionLabel(selectedFaction);
     $("opponentFaction").textContent = factionLabel(opponentFaction);
+    $("opponentLevel").textContent = state.opponent.name;
     $("playerLevel").textContent = state.player.level;
-    $("opponentLevel").textContent = state.opponent.level;
     $("playerPower").textContent = fmt(power);
     $("opponentPower").textContent = fmt(opponentPower);
     $("matchNote").textContent = sameFaction
@@ -70,6 +79,7 @@
     $("turnCount").textContent = `TURN ${state.turn + 1} / 3`;
     $("playerScore").textContent = state.playerScore;
     $("opponentScore").textContent = state.opponentScore;
+    $("streakCounter").textContent = `OPPONENTS DEFEATED: ${state.opponentsDefeated}`;
     $("turnProgress").style.width = `${(state.turn / 3) * 100}%`;
     document.querySelector(".match-stamp").innerHTML = `MATCH<br><b>0${state.match}</b>`;
     $("history").innerHTML = state.history.map((item, index) => {
@@ -134,14 +144,40 @@
       state.playerScore = 0;
       state.opponentScore = 0;
       state.history = [];
+
+      // A fresh opponent is generated for Match 2. Your own stats and path stay locked.
+      const newFaction = choose(["Demonic", "Immortal"]);
+      const sameFaction = newFaction === state.player.faction;
+      const range = sameFaction ? 0.05 : 0.10;
+      state.opponent = {
+        name: choose(opponentNames),
+        level: "Unknown Realm",
+        power: state.player.power * random(1 - range, 1 + range),
+        faction: newFaction
+      };
+      state.modifier = sameFaction ? 0.05 : 0.10;
+
+      $("opponentFaction").textContent = factionLabel(newFaction);
+      $("opponentLevel").textContent = state.opponent.name;
+      $("opponentPower").textContent = fmt(state.opponent.power);
+      $("matchNote").textContent = sameFaction
+        ? "NEW OPPONENT · Same path matchup · power randomized within ±5% · combat modifier ±5%"
+        : "NEW OPPONENT · Different path matchup · power randomized within ±10% · combat modifier ±10%";
       updateBattleUI();
-      $("turnResult").innerHTML = "<strong>MATCH 1 CLEARED</strong><br>You won the first match. The same opponent awaits in Match 2.";
+      $("turnResult").innerHTML = `<strong>MATCH 1 CLEARED — NEW RIVAL</strong><br>Your next opponent is ${state.opponent.name}. Prepare for Match 2!`;
       document.querySelectorAll(".element-btn").forEach((btn) => btn.disabled = false);
       return;
     }
-    finish(won,
-      won ? "You conquered both matches against the same opponent. Your path continues!" : "You won Match 1 but lost Match 2. Your opponent claims the series.",
-      won ? "Series victory · 2 matches won" : "Series defeat · Match 1 won, Match 2 lost");
+    if (won) {
+      state.opponentsDefeated += 2;
+      finish(true,
+        `You defeated two different opponents! Your cultivation streak is now ${state.opponentsDefeated}.`,
+        `STREAK: ${state.opponentsDefeated} opponents defeated`);
+    } else {
+      finish(false,
+        "You won against the first opponent but lost to the second. Your streak attempt has ended.",
+        `Streak ended · ${state.opponentsDefeated} previous opponents defeated`);
+    }
   }
 
   function finish(won, message, sub) {
@@ -153,7 +189,44 @@
     $("finalPlayerScore").textContent = state.playerScore;
     $("finalOpponentScore").textContent = state.opponentScore;
     $("resultSub").textContent = sub;
+    $("streakActions").classList.toggle("hidden", !won);
+    $("againBtn").classList.toggle("hidden", won);
     $("resultView").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+
+  function continueStreak() {
+    if (!state) return;
+    const newFaction = choose(["Demonic", "Immortal"]);
+    const sameFaction = newFaction === state.player.faction;
+    const range = sameFaction ? 0.05 : 0.10;
+    state.opponent = {
+      name: choose(opponentNames),
+      level: "Unknown Realm",
+      power: state.player.power * random(1 - range, 1 + range),
+      faction: newFaction
+    };
+    state.modifier = sameFaction ? 0.05 : 0.10;
+    state.match = 1;
+    state.turn = 0;
+    state.playerScore = 0;
+    state.opponentScore = 0;
+    state.history = [];
+    state.matchOneWon = false;
+
+    $("opponentFaction").textContent = factionLabel(newFaction);
+    $("opponentLevel").textContent = state.opponent.name;
+    $("opponentPower").textContent = fmt(state.opponent.power);
+    $("matchNote").textContent = sameFaction
+      ? "NEW STREAK OPPONENT · Same path matchup · power randomized within ±5% · combat modifier ±5%"
+      : "NEW STREAK OPPONENT · Different path matchup · power randomized within ±10% · combat modifier ±10%";
+    $("resultView").classList.add("hidden");
+    $("battleView").classList.remove("hidden");
+    $("turnResult").textContent = "A new rival has appeared. Your streak continues...";
+    $("history").innerHTML = "";
+    document.querySelectorAll(".element-btn").forEach((btn) => btn.disabled = false);
+    updateBattleUI();
+    $("battleView").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function showSetup() {
@@ -162,6 +235,8 @@
     $("resultView").classList.add("hidden");
     $("setupView").classList.remove("hidden");
     $("formError").textContent = "";
+    $("streakActions").classList.add("hidden");
+    $("againBtn").classList.remove("hidden");
     $("powerInput").value = "";
     $("levelInput").value = "";
     $("setupView").scrollIntoView({ behavior: "smooth", block: "start" });

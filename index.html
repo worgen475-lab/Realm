@@ -72,7 +72,7 @@
       </div>
       <div class="match-note" id="matchNote"></div>
       <div class="battle-panel">
-        <div class="battle-topline"><div><div class="kicker" id="matchKicker">MATCH 1 OF 2</div><h2>Choose Your Element</h2></div><div class="turn-count" id="turnCount">TURN 1 / 3</div></div>
+        <div class="battle-topline"><div><div class="kicker" id="matchKicker">MATCH 1 OF 2</div><h2>Choose Your Element</h2><div class="streak-counter" id="streakCounter">OPPONENTS DEFEATED: 0</div></div><div class="turn-count" id="turnCount">TURN 1 / 3</div></div>
         <div class="scoreboard">
           <div><span>YOUR WINS</span><b id="playerScore">0</b></div><div class="score-divider">:</div><div><span>OPPONENT WINS</span><b id="opponentScore">0</b></div>
         </div>
@@ -94,6 +94,10 @@
       <h2 id="resultTitle">VICTORY</h2><p id="resultMessage"></p>
       <div class="final-score"><span id="finalPlayerScore">0</span><i>—</i><span id="finalOpponentScore">0</span></div>
       <p class="result-sub" id="resultSub"></p>
+      <div id="streakActions" class="streak-actions hidden">
+        <button id="continueStreakBtn" class="primary-btn" type="button"><span>✦</span> CONTINUE STREAK <span>✦</span></button>
+        <button id="refreshAllBtn" class="secondary-btn" type="button">⟳ REFRESH ALL</button>
+      </div>
       <button id="againBtn" class="primary-btn" type="button"><span>✦</span> FIND A NEW OPPONENT <span>✦</span></button>
     </section>
 
@@ -101,7 +105,7 @@
       <div class="kicker">THE LAWS OF COMBAT</div>
       <div class="rules-grid">
         <div><b>01 / ELEMENTS</b><p>Fire defeats Wood. Wood defeats Water. Water defeats Fire. Same elements are decided by effective combat power.</p></div>
-        <div><b>02 / TWO MATCHES</b><p>Each match has 3 turns. Win at least 2 turns to claim that match. Win Match 1 to advance to Match 2.</p></div>
+        <div><b>02 / TWO MATCHES</b><p>Each match has 3 turns. Win at least 2 turns to claim that match. Win Match 1 to face a completely new random opponent in Match 2.</p></div>
         <div><b>03 / FACTION EDGE</b><p>Element-advantaged combatants receive a power modifier: ±5% for the same path, or ±10% for different paths.</p></div>
       </div>
       <p class="fineprint bottom-note">Opponent power is randomized within ±5% for the same path or ±10% for different paths. Level is informational only. Exact power ties are settled randomly — there are no draws.</p>
